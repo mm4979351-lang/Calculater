@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0f0f23;
+            background-image: 
+                radial-gradient(ellipse at 10% 20%, rgba(120, 80, 255, 0.3) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 80%, rgba(255, 80, 180, 0.25) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(80, 200, 255, 0.15) 0%, transparent 70%);
+            padding: 15px;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #0f0f23, #1a1a3e, #0f0f23);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            z-index: -1;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .calc-container {
+            width: 380px;
+            position: relative;
+            animation: floatIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes floatIn {
+            from {
+                opacity: 0;
+                transform: translateY(50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .calculator {
+            background: linear-gradient(145deg, rgba(30, 30, 60, 0.9), rgba(20, 20, 40, 0.95));
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 
+                0 30px 60px rgba(0, 0, 0, 0.5),
+                0 0 100px rgba(100, 100, 255, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .logo {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #00d4ff, #ff00aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .header-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: #888;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .header-btn:hover {
+            background: rgba(0, 212, 255, 0.3);
+            color: #00d4ff;
+            transform: scale(1.1);
+        }
+
+        .memory-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+        }
+
+        .mem-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #666;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mem-btn:hover {
+            background: rgba(0, 212, 255, 0.2);
+            color: #00d4ff;
+        }
+
+        .mem-btn.active {
+            background: linear-gradient(135deg, #00d4ff, #00ff88);
+            color: #000;
+        }
+
+        .display {
+            background: linear-gradient(180deg, #0a0a15, #0f0f20);
+            border-radius: 20px;
+            padding: 25px 20px;
+            margin-bottom: 20px;
+            text-align: right;
+            min-height: 110px;
+            box-shadow: 
+                inset 0 5px 20px rgba(0, 0, 0, 0.5),
+                inset 0 0 30px rgba(0, 212, 255, 0.03);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .display::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.5), transparent);
+        }
+
+        .display::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            50%, 100% { left: 200%; }
+        }
+
+        .expression {
+            color: #666;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
+            min-height: 22px;
+            margin-bottom: 5px;
+            word-break: break-all;
+            animation: slideIn 0.2s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .result {
+            color: #fff;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 42px;
+            font-weight: 700;
+            text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .result.highlight {
+            animation: resultGlow 0.5s ease;
+        }
+
+        @keyframes resultGlow {
+            0% { 
+                transform: scale(1); 
+                text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            }
+            50% { 
+                transform: scale(1.1); 
+                text-shadow: 0 0 50px rgba(0, 255, 136, 0.8);
+                color: #00ff88;
+            }
+            100% { 
+                transform: scale(1); 
+                text-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+            }
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .btn {
+            height: 60px;
+            border: none;
+            border-radius: 16px;
+            font-size: 22px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .btn-number {
+            background: linear-gradient(145deg, #2a2a50, #1e1e40);
+            color: #fff;
+            box-shadow: 
+                0 5px 15px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-number:hover {
+            background: linear-gradient(145deg, #3a3a60, #2e2e50);
+        }
+
+        .btn-operator {
+            background: linear-gradient(145deg, #ff6b35, #ff8c42);
+            color: #fff;
+            box-shadow: 
+                0 5px 20px rgba(255, 107, 53, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-operator:hover {
+            background: linear-gradient(145deg, #ff7b45, #ff9c52);
+        }
+
+        .btn-clear {
+            background: linear-gradient(145deg, #ff4757, #ff6b7a);
+            color: #fff;
+            box-shadow: 
+                0 5px 20px rgba(255, 71, 87, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-clear:hover {
+            background: linear-gradient(145deg, #ff5777, #ff7b8a);
+        }
+
+        .btn-delete {
+            background: linear-gradient(145deg, #57606f, #747d8c);
+            color: #fff;
+            box-shadow: 
+                0 5px 15px rgba(87, 96, 111, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-equals {
+            background: linear-gradient(145deg, #00d4ff, #00ff88);
+            color: #000;
+            font-size: 26px;
+            font-weight: 700;
+            box-shadow: 
+                0 5px 25px rgba(0, 212, 255, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            grid-column: span 2;
+        }
+
+        .btn-equals:hover {
+            background: linear-gradient(145deg, #00e4ff, #00ff98);
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.6);
+        }
+
+        .btn-zero {
+            grid-column: span 2;
+        }
+
+        .btn-func {
+            background: linear-gradient(145deg, #7c3aed, #8b5cf6);
+            color: #fff;
+            font-size: 16px;
+            box-shadow: 
+                0 5px 15px rgba(124, 58, 237, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-func:hover {
+            background: linear-gradient(145deg, #8c4cf6, #9d6cff);
+        }
+
+        /* History Panel */
+        .panel {
+            position: fixed;
+            top: 0;
+            right: -350px;
+            width: 340px;
+            height: 100vh;
+            background: linear-gradient(180deg, #1a1a35, #0f0f20);
+            box-shadow: -10px 0 50px rgba(0, 0, 0, 0.5);
+            transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel.open {
+            right: 0;
+        }
+
+        .panel-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .clear-all-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 71, 87, 0.2);
+            color: #ff4757;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .clear-all-btn:hover {
+            background: #ff4757;
+            color: #fff;
+        }
+
+        .panel-close {
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .panel-close:hover {
+            background: #ff4757;
+            transform: rotate(90deg);
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            animation: slideInLeft 0.3s ease;
+            position: relative;
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(30px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .history-item:hover {
+            background: rgba(0, 212, 255, 0.1);
+            transform: translateX(-5px);
+        }
+
+        .history-expr {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .history-result {
+            color: #00ff88;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .history-delete {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 24px;
+            height: 24px;
+            border: none;
+            border-radius: 6px;
+            background: rgba(255, 71, 87, 0.2);
+            color: #ff4757;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .history-item:hover .history-delete {
+            opacity: 1;
+        }
+
+        .history-delete:hover {
+            background: #ff4757;
+            color: #fff;
+        }
+
+        .empty-msg {
+            text-align: center;
+            color: #666;
+            padding: 40px 20px;
+        }
+
+        .empty-msg svg {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+            animation: floatIcon 2s ease-in-out infinite;
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            z-index: 999;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+
+        @media (max-width: 400px) {
+            .calc-container {
+                width: 100%;
+            }
+            
+            .btn {
+                height: 55px;
+                font-size: 20px;
+            }
+            
+            .result {
+                font-size: 32px;
+            }
+
+            .panel {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calc-container">
+        <div class="calculator">
+            <div class="header">
+                <div class="logo">PRO CALC</div>
+                <div class="header-btns">
+                    <button class="header-btn" onclick="toggleHistory()" title="History">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="memory-bar">
+                <button class="mem-btn" onclick="memoryClear()">MC</button>
+                <button class="mem-btn" onclick="memoryRecall()">MR</button>
+                <button class="mem-btn" onclick="memoryAdd()">M+</button>
+                <button class="mem-btn" onclick="memorySub()">M-</button>
+                <span id="memory-ind" style="margin-left: auto; color: #00d4ff; font-size: 12px; display: none;">M</span>
+            </div>
+
+            <div class="display">
+                <div class="expression" id="expression"></div>
+                <div class="result" id="result">0</div>
+            </div>
+
+            <div class="buttons">
+                <button class="btn btn-clear" onclick="clearAll()">AC</button>
+                <button class="btn btn-delete" onclick="deleteLast()" title="Delete">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                </button>
+                <button class="btn btn-func" onclick="toggleSign()">±</button>
+                <button class="btn btn-operator" onclick="addOperator('/')">÷</button>
+                
+                <button class="btn btn-number" onclick="addNumber('7')">7</button>
+                <button class="btn btn-number" onclick="addNumber('8')">8</button>
+                <button class="btn btn-number" onclick="addNumber('9')">9</button>
+                <button class="btn btn-operator" onclick="addOperator('*')">×</button>
+                
+                <button class="btn btn-number" onclick="addNumber('4')">4</button>
+                <button class="btn btn-number" onclick="addNumber('5')">5</button>
+                <button class="btn btn-number" onclick="addNumber('6')">6</button>
+                <button class="btn btn-operator" onclick="addOperator('-')">-</button>
+                
+                <button class="btn btn-number" onclick="addNumber('1')">1</button>
+                <button class="btn btn-number" onclick="addNumber('2')">2</button>
+                <button class="btn btn-number" onclick="addNumber('3')">3</button>
+                <button class="btn btn-operator" onclick="addOperator('+')">+</button>
+                
+                <button class="btn btn-number btn-zero" onclick="addNumber('0')">0</button>
+                <button class="btn btn-number" onclick="addDecimal()">.</button>
+                <button class="btn btn-equals" onclick="calculate()">=</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Panel -->
+    <div class="overlay" id="overlay" onclick="closeHistory()"></div>
+    <div class="panel" id="historyPanel">
+        <div class="panel-header">
+            <span class="panel-title">History</span>
+            <button class="clear-all-btn" onclick="clearAllHistory(event)">Clear All</button>
+            <button class="panel-close" onclick="closeHistory()">✕</button>
+        </div>
+        <div class="panel-content" id="historyContent">
+            <div class="empty-msg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <p>No calculations yet</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let expression = '';
+        let result = '0';
+        let memory = 0;
+        let history = [];
+        let justCalculated = false;
+
+        const exprEl = document.getElementById('expression');
+        const resEl = document.getElementById('result');
+        const memInd = document.getElementById('memory-ind');
+
+        // Display Functions
+        function updateDisplay() {
+            exprEl.textContent = expression;
+            resEl.textContent = result;
+        }
+
+        // Number Input
+        function addNumber(num) {
+            if (justCalculated) {
+                expression = '';
+                justCalculated = false;
+            }
+
+            if (num === '0' && expression === '0') return;
+            if (expression === '0' && num !== '0') {
+                expression = num;
+            } else {
+                expression += num;
+            }
+
+            livePreview();
+            updateDisplay();
+        }
+
+        // Decimal
+        function addDecimal() {
+            if (justCalculated) {
+                expression = '0';
+                justCalculated = false;
+            }
+
+            const parts = expression.split(/[\+\-\*\/]/);
+            const lastPart = parts[parts.length - 1];
+
+            if (!lastPart.includes('.')) {
+                if (lastPart === '') {
+                    expression += '0.';
+                } else {
+                    expression += '.';
+                }
+            }
+            updateDisplay();
+        }
+
+        // Operators
+        function addOperator(op) {
+            if (!expression && result !== '0') {
+                expression = result;
+            }
+            if (!expression) return;
+
+            const lastChar = expression.slice(-1);
+            if (['+', '-', '*', '/'].includes(lastChar)) {
+                expression = expression.slice(0, -1) + op;
+            } else {
+                expression += op;
+            }
+
+            justCalculated = false;
+            updateDisplay();
+        }
+
+        // Live Preview
+        function livePreview() {
+            if (!expression || justCalculated) return;
+            try {
+                const parts = expression.split(/[\+\-\*\/]/);
+                const lastPart = parts[parts.length - 1];
+                if (lastPart && !isNaN(lastPart)) {
+                    const evalResult = Function('return ' + expression)();
+                    if (Number.isInteger(evalResult)) {
+                        result = evalResult.toString();
+                    } else {
+                        result = evalResult.toFixed(10).replace(/\.?0+$/, '');
+                    }
+                }
+            } catch(e) {}
+        }
+
+        // Calculate
+        function calculate() {
+            if (!expression) return;
+
+            try {
+                const calcResult = Function('return ' + expression)();
+                if (!isFinite(calcResult)) {
+                    result = 'Error';
+                } else {
+                    let finalResult;
+                    if (Number.isInteger(calcResult)) {
+                        finalResult = calcResult.toString();
+                    } else {
+                        finalResult = calcResult.toFixed(10).replace(/\.?0+$/, '');
+                    }
+                    
+                    // Save to history
+                    addToHistory(expression, finalResult);
+                    
+                    result = finalResult;
+                }
+                
+                expression = result;
+                justCalculated = true;
+
+                // Animation
+                resEl.classList.add('highlight');
+                setTimeout(() => resEl.classList.remove('highlight'), 500);
+            } catch(e) {
+                result = 'Error';
+            }
+
+            updateDisplay();
+        }
+
+        // Add to History
+        function addToHistory(expr, res) {
+            const historyItem = {
+                expression: expr,
+                result: res,
+                time: new Date().toLocaleTimeString()
+            };
+            
+            history.unshift(historyItem);
+            
+            // Keep only last 50 calculations
+            if (history.length > 50) {
+                history = history.slice(0, 50);
+            }
+            
+            // Save to localStorage
+            try {
+                localStorage.setItem('calcHistory', JSON.stringify(history));
+            } catch(e) {}
+            
+            renderHistory();
+        }
+
+        // Render History
+        function renderHistory() {
+            const container = document.getElementById('historyContent');
+            
+            if (history.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-msg">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <p>No calculations yet</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            history.forEach((item, index) => {
+                html += `
+                    <div class="history-item" onclick="useHistory(${index})">
+                        <button class="history-delete" onclick="deleteHistoryItem(event, ${index})">✕</button>
+                        <div class="history-expr">${item.expression}</div>
+                        <div class="history-result">= ${item.result}</div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // Use History Item
+        function useHistory(index) {
+            expression = history[index].result;
+            result = history[index].result;
+            justCalculated = true;
+            closeHistory();
+            updateDisplay();
+        }
+
+        // Delete History Item
+        function deleteHistoryItem(event, index) {
+            event.stopPropagation();
+            history.splice(index, 1);
+            try {
+                localStorage.setItem('calcHistory', JSON.stringify(history));
+            } catch(e) {}
+            renderHistory();
+        }
+
+        // Clear All History
+        function clearAllHistory(event) {
+            event.stopPropagation();
+            history = [];
+            try {
+                localStorage.removeItem('calcHistory');
+            } catch(e) {}
+            renderHistory();
+        }
+
+        // Clear All
+        function clearAll() {
+            expression = '';
+            result = '0';
+            justCalculated = false;
+            resEl.classList.remove('highlight');
+            updateDisplay();
+        }
+
+        // Delete Last
+        function deleteLast() {
+            if (expression) {
+                expression = expression.slice(0, -1);
+                if (!expression) {
+                    result = '0';
+                } else {
+                    livePreview();
+                }
+            }
+            updateDisplay();
+        }
+
+        // Toggle Sign
+        function toggleSign() {
+            if (!expression) return;
+            try {
+                const parts = expression.split(/([\+\-\*\/])/);
+                const lastNum = parts[parts.length - 1];
+                if (lastNum && !isNaN(lastNum)) {
+                    if (lastNum.startsWith('-')) {
+                        parts[parts.length - 1] = lastNum.slice(1);
+                    } else {
+                        parts[parts.length - 1] = '-' + lastNum;
+                    }
+                    expression = parts.join('');
+                    livePreview();
+                }
+            } catch(e) {}
+            updateDisplay();
+        }
+
+        // Memory Functions
+        function memoryClear() {
+            memory = 0;
+            memInd.style.display = 'none';
+        }
+
+        function memoryRecall() {
+            if (memory !== 0) {
+                if (expression && !justCalculated) {
+                    expression += memory.toString();
+                } else {
+                    expression = memory.toString();
+                    justCalculated = false;
+                }
+                livePreview();
+                updateDisplay();
+            }
+        }
+
+        function memoryAdd() {
+            const curr = parseFloat(result) || 0;
+            memory += curr;
+            memInd.style.display = 'block';
+            memInd.textContent = 'M';
+        }
+
+        function memorySub() {
+            const curr = parseFloat(result) || 0;
+            memory -= curr;
+            memInd.style.display = 'block';
+            memInd.textContent = 'M';
+        }
+
+        // History Panel Toggle
+        function toggleHistory() {
+            document.getElementById('historyPanel').classList.add('open');
+            document.getElementById('overlay').classList.add('show');
+        }
+
+        function closeHistory() {
+            document.getElementById('historyPanel').classList.remove('open');
+            document.getElementById('overlay').classList.remove('show');
+        }
+
+        // Load History from localStorage
+        function loadHistory() {
+            try {
+                const saved = localStorage.getItem('calcHistory');
+                if (saved) {
+                    history = JSON.parse(saved);
+                    renderHistory();
+                }
+            } catch(e) {
+                history = [];
+            }
+        }
+
+        // Keyboard Support
+        document.addEventListener('keydown', function(e) {
+            if (e.key >= '0' && e.key <= '9') addNumber(e.key);
+            else if (e.key === '.') addDecimal();
+            else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') addOperator(e.key);
+            else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calculate(); }
+            else if (e.key === 'Backspace') { e.preventDefault(); deleteLast(); }
+            else if (e.key === 'Escape') { e.preventDefault(); clearAll(); }
+        });
+
+        // Initialize
+        loadHistory();
+        updateDisplay();
+    </script>
+</body>
+</html>
+
